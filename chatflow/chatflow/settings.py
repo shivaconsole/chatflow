@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'channels',
     'chat',
     'users'
 ]
@@ -69,6 +70,8 @@ TEMPLATES = [
     },
 ]
 
+
+ASGI_APPLICATION = 'chatflow.asgi.application'
 WSGI_APPLICATION = 'chatflow.wsgi.application'
 
 
@@ -104,9 +107,20 @@ AUTH_PASSWORD_VALIDATORS = [
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework.authentication.SessionAuthentication',
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+    }
+
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND":
+        "channels.layers.InMemoryChannelLayer",
+    },
 }
+
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
