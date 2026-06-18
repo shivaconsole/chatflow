@@ -107,7 +107,27 @@ class ConversationListView(APIView):
 
         serializer = ConversationSerializer(
             conversations,
-            many=True
+            many=True, context= {"request": request}
         )
 
         return Response(serializer.data)
+
+
+class MarkConversationReadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, conversation_id):
+
+        Message.objects.filter(
+            conversation_id=conversation_id,
+            is_read=False
+        ).exclude(
+            sender=request.user
+        ).update(
+            is_read=True
+        )
+
+        return Response({
+            "message": "Conversation marked as read"
+        })
+
