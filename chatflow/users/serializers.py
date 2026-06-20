@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
-
+from .models import Profile
 
 class RegisterSerializer(serializers.ModelSerializer):
 
@@ -13,7 +13,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         ]
 
         extra_kwargs = {
-            'password': {
+           'password': {
                 'write_only': True
             }
         }
@@ -28,11 +28,52 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 class ProfileSerializer(serializers.ModelSerializer):
-        
+
+    bio = serializers.CharField(
+        source='profile.bio',
+        required=False
+    )
+
+    is_online = serializers.BooleanField(
+        source='profile.is_online',
+        read_only=True
+    )
+
+    last_seen = serializers.DateTimeField(
+        source='profile.last_seen',
+        read_only=True
+    )
+
     class Meta:
-         model = User
-         fields = [
+        model = User
+        fields = [
             'id',
             'username',
-            'email'
+            'email',
+            'bio',
+            'is_online',
+            'last_seen'
+        ]
+
+
+    def update(self, instance, validated_data):
+
+        profile_data = validated_data.get('profile', {})
+
+        instance.profile.bio = profile_data.get(
+        'bio',
+        instance.profile.bio
+    )
+
+        instance.profile.save()
+
+        return instance
+
+class UserSearchSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'username'
         ]
