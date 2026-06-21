@@ -36,7 +36,7 @@ class CreateConversationView(APIView):
             participant
         )
 
-        serializer = ConversationSerializer(conversation)
+        serializer = ConversationSerializer(conversation, context = {"request":request})
 
         return Response(
             serializer.data,
@@ -49,7 +49,7 @@ class SendMessageView(APIView):
 
     def post(self, request):
 
-        serializer = MessageSerialize(data=request.data)
+        serializer = MessageSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(sender=request.user)
 
@@ -130,4 +130,5 @@ class MarkConversationReadView(APIView):
         return Response({
             "message": "Conversation marked as read"
         })
+
 

@@ -1,8 +1,8 @@
 from django.urls import path
-from .views import RegisterView ,ProfileView, UserSearchView
+from .views import RegisterView, ProfileView, UserSearchView, OnlineView, OfflineView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
-    TokenRefreshView,
+    TokenRefreshView, 
 )
 
 
@@ -30,4 +30,15 @@ urlpatterns = [
     'search/',
     UserSearchView.as_view(),
     name='user-search'),
+    path(
+    'presence/online/',
+    OnlineView.as_view(),
+    name='online'),
+
+    path(
+    'presence/offline/',
+    OfflineView.as_view(),
+    name='offline'),
+
+
 ]

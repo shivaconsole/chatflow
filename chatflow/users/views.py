@@ -1,3 +1,6 @@
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from django.utils import timezone
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth.models import User
@@ -27,8 +30,41 @@ class UserSearchView(ListAPIView):
 
     def get_queryset(self):
 
-        query = self.request.GET.get('q')
+        query = self.request.GET.get('q','')
 
         return User.objects.filter(
             username__icontains=query
         )
+
+class OnlineView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        profile = request.user.profile
+
+        profile.is_online = True
+        profile.save()
+
+        return Response({
+            "status": "online"
+        })
+
+
+class OfflineView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        profile = request.user.profile
+
+        profile.is_online = False
+        profile.last_seen = timezone.now()
+
+        profile.save()
+
+        return Response({
+            "status": "offline"
+        })
